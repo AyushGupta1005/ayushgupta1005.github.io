@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayush — Data Analyst</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@400;500;700;800;900&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08090e;
+  --bg2: #0c0e16;
+  --teal: #2dd4bf;
+  --teal2: #14b8a6;
+  --purple: #a78bfa;
+  --pink: #ec4899;
+  --text: #e8eaf0;
+  --muted: #4a5568;
+  --muted2: #718096;
+  --border: #1a1d2e;
+  --card: #0f1118;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  overflow-x: hidden;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--teal);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(45,212,191,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.15s ease-out, width 0.25s, height 0.25s;
+}
+body:hover .cursor { opacity: 1; }
+
+/* AMBIENT GLOW BG */
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.ambient::before {
+  content: '';
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(20,184,166,0.08) 0%, transparent 70%);
+  animation: floatA 12s ease-in-out infinite;
+}
+.ambient::after {
+  content: '';
+  position: absolute;
+  bottom: -150px; left: -150px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 70%);
+  animation: floatB 15s ease-in-out infinite reverse;
+}
+@keyframes floatA { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-40px,60px)} }
+@keyframes floatB { 0%,100%{transform:translate(0,0)} 50%{transform:translate(50px,-40px)} }
+
+/* FLOATING ORBS */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: orbFloat 20s ease-in-out infinite;
+}
+.orb-1 {
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(167,139,250,0.15), transparent 70%);
+  top: 20%; left: 10%;
+  animation-delay: 0s;
+}
+.orb-2 {
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(45,212,191,0.12), transparent 70%);
+  top: 60%; right: 8%;
+  animation-delay: -7s;
+}
+@keyframes orbFloat {
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(20px,-30px) scale(1.05)}
+  66%{transform:translate(-15px,20px) scale(0.95)}
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 48px;
+  background: rgba(8,9,14,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.nav-logo {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.nav-linkedin {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted2);
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  transition: color 0.2s;
+}
+.nav-linkedin:hover { color: var(--teal); }
+.nav-links {
+  display: flex;
+  gap: 48px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted2);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  transition: color 0.2s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+/* LEFT SOCIAL */
+.social-rail {
+  position: fixed;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.social-rail a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s, transform 0.2s;
+  display: flex;
+}
+.social-rail a:hover { color: var(--teal); transform: scale(1.15); }
+.social-rail svg { width: 18px; height: 18px; fill: currentColor; }
+
+/* RESUME BTN */
+.resume-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 36px;
+  z-index: 50;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted2);
+  text-decoration: none;
+  letter-spacing: 0.15em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s;
+}
+.resume-btn:hover { color: var(--teal); }
+.resume-btn::after {
+  content: '⊡';
+  font-size: 1rem;
+}
+
+/* SECTIONS */
+section { position: relative; z-index: 1; }
+
+/* ═══ HERO ═══ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 100px 60px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.hero-3d-avatar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 420px;
+  height: 420px;
+  z-index: 0;
+}
+
+/* 3D Avatar CSS */
+.avatar-scene {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  animation: avatarFloat 6s ease-in-out infinite;
+}
+@keyframes avatarFloat {
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-18px) rotate(1deg)}
+}
+
+.avatar-body {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 240px; height: 300px;
+  background: radial-gradient(ellipse at 40% 30%, #2a2a3e, #111118 70%);
+  border-radius: 50% 50% 30% 30% / 60% 60% 40% 40%;
+  box-shadow: inset -20px -10px 40px rgba(0,0,0,0.5), 0 0 60px rgba(45,212,191,0.08);
+}
+.avatar-head {
+  position: absolute;
+  top: 28px; left: 50%;
+  transform: translateX(-50%);
+  width: 160px; height: 160px;
+  background: radial-gradient(ellipse at 40% 35%, #c8956a, #8b5c3e 60%, #6b3f28);
+  border-radius: 50%;
+  box-shadow: inset -12px -8px 30px rgba(0,0,0,0.4), 0 8px 30px rgba(0,0,0,0.5);
+}
+.avatar-cap {
+  position: absolute;
+  top: -22px; left: 50%;
+  transform: translateX(-50%);
+  width: 180px; height: 90px;
+  background: linear-gradient(160deg, #d0d4e0, #8a8fa0);
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+.avatar-cap::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: -10px; right: -10px;
+  height: 18px;
+  background: linear-gradient(90deg, #b0b4c0, #c8ccd8, #b0b4c0);
+  border-radius: 0 0 4px 4px;
+}
+.avatar-eye-l, .avatar-eye-r {
+  position: absolute;
+  top: 62px;
+  width: 22px; height: 22px;
+  background: #1a1025;
+  border-radius: 50%;
+}
+.avatar-eye-l { left: 34px; }
+.avatar-eye-r { right: 34px; }
+.avatar-eye-l::after, .avatar-eye-r::after {
+  content: '';
+  position: absolute;
+  top: 5px; left: 5px;
+  width: 8px; height: 8px;
+  background: #6b4fde;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(107,79,222,0.8);
+}
+.avatar-brow-l, .avatar-brow-r {
+  position: absolute;
+  top: 50px;
+  width: 28px; height: 7px;
+  background: #1a0a05;
+  border-radius: 4px;
+}
+.avatar-brow-l { left: 30px; transform: rotate(-8deg); }
+.avatar-brow-r { right: 30px; transform: rotate(8deg); }
+.avatar-nose {
+  position: absolute;
+  top: 88px; left: 50%;
+  transform: translateX(-50%);
+  width: 14px; height: 18px;
+  background: #7a4830;
+  border-radius: 40% 40% 50% 50%;
+}
+.avatar-mouth {
+  position: absolute;
+  top: 114px; left: 50%;
+  transform: translateX(-50%);
+  width: 44px; height: 16px;
+  background: #e8d0c0;
+  border-radius: 0 0 22px 22px;
+  overflow: hidden;
+}
+.avatar-mouth::after {
+  content: '';
+  position: absolute;
+  top: 4px; left: 50%;
+  transform: translateX(-50%);
+  width: 36px; height: 10px;
+  background: linear-gradient(135deg, #e0c8b0, #d0b898);
+  border-radius: 0 0 18px 18px;
+}
+.avatar-glow {
+  position: absolute;
+  bottom: -20px; left: 50%;
+  transform: translateX(-50%);
+  width: 300px; height: 80px;
+  background: radial-gradient(ellipse, rgba(45,212,191,0.2) 0%, transparent 70%);
+  filter: blur(20px);
+}
+.avatar-particle {
+  position: absolute;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  animation: particleSpin 8s linear infinite;
+  box-shadow: 0 0 10px var(--teal);
+}
+.avatar-particle:nth-child(1) { top: 30%; left: 10%; animation-delay: 0s; }
+.avatar-particle:nth-child(2) { top: 50%; right: 8%; animation-delay: -3s; width: 4px; height: 4px; background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+.avatar-particle:nth-child(3) { bottom: 25%; left: 15%; animation-delay: -5s; width: 5px; height: 5px; }
+@keyframes particleSpin {
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  50%{transform:translate(15px,-25px) scale(0.7);opacity:0.5}
+  100%{transform:translate(0,0) scale(1);opacity:1}
+}
+
+.hero-left {
+  position: absolute;
+  left: 96px;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: left;
+}
+.hero-hello {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--teal);
+  margin-bottom: 8px;
+  font-weight: 300;
+}
+.hero-name {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(2.4rem, 4vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.hero-right {
+  position: absolute;
+  right: 96px;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: right;
+}
+.hero-role-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--teal);
+  margin-bottom: 6px;
+}
+.hero-role-big {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(1.8rem, 3.5vw, 3rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.hero-role-big .teal { color: var(--teal); }
+.hero-role-big .white { color: var(--text); }
+
+/* ═══ ABOUT ═══ */
+#about {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 100px 200px 100px 160px;
+}
+.about-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--teal);
+  letter-spacing: 0.3em;
+  margin-bottom: 40px;
+}
+.about-text {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.5;
+  max-width: 780px;
+  color: var(--text);
+}
+.about-text .dim { color: var(--muted2); font-weight: 400; }
+
+/* ═══ WHAT I DO ═══ */
+#whatido {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 100px 100px 100px 160px;
+  gap: 80px;
+}
+.whatido-left { flex: 1; }
+.whatido-heading {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.whatido-heading .white { color: var(--text); }
+.whatido-heading .teal { color: var(--teal); }
+
+.whatido-avatar-3d {
+  width: 320px;
+  height: 360px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Sitting figure */
+.sit-scene { width: 100%; height: 100%; position: relative; animation: avatarFloat 7s ease-in-out infinite; }
+.sit-body {
+  position: absolute;
+  bottom: 80px; left: 50%;
+  transform: translateX(-50%);
+  width: 120px; height: 140px;
+  background: radial-gradient(ellipse at 40% 30%, #2a2a3e, #111118 70%);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 0 40px rgba(45,212,191,0.06);
+}
+.sit-head {
+  position: absolute;
+  top: 20px; left: 50%;
+  transform: translateX(-50%);
+  width: 80px; height: 80px;
+  background: radial-gradient(ellipse at 40% 35%, #c8956a, #8b5c3e);
+  border-radius: 50%;
+}
+.sit-cap {
+  position: absolute;
+  top: -15px; left: 50%;
+  transform: translateX(-50%);
+  width: 92px; height: 46px;
+  background: linear-gradient(160deg, #d0d4e0, #8a8fa0);
+  border-radius: 50% 50% 0 0;
+}
+.desk {
+  position: absolute;
+  bottom: 60px; left: 50%;
+  transform: translateX(-50%);
+  width: 280px; height: 18px;
+  background: #e8e0d0;
+  border-radius: 4px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.desk-leg {
+  position: absolute;
+  bottom: 0; width: 14px;
+  background: #c8b890;
+  border-radius: 2px;
+}
+.desk-leg.left { left: 20px; height: 60px; }
+.desk-leg.right { right: 20px; height: 60px; }
+.monitor {
+  position: absolute;
+  bottom: 78px; right: 30px;
+  width: 100px; height: 80px;
+  background: linear-gradient(135deg, #e879a0, #f472b6);
+  border-radius: 6px;
+  box-shadow: 0 0 30px rgba(244,114,182,0.4);
+}
+.monitor-stand {
+  position: absolute;
+  bottom: 72px; right: 70px;
+  width: 10px; height: 12px;
+  background: #666;
+}
+.keyboard {
+  position: absolute;
+  bottom: 80px; left: 60px;
+  width: 100px; height: 30px;
+  background: linear-gradient(135deg, #888, #666);
+  border-radius: 4px;
+}
+.sit-glow {
+  position: absolute;
+  bottom: -10px; left: 50%;
+  transform: translateX(-50%);
+  width: 250px; height: 50px;
+  background: radial-gradient(ellipse, rgba(45,212,191,0.15), transparent 70%);
+  filter: blur(15px);
+}
+
+.whatido-cards { flex: 1; display: flex; flex-direction: column; gap: 0; }
+.whatido-card {
+  border: 1px solid var(--border);
+  border-bottom: none;
+  padding: 32px 36px;
+  position: relative;
+  transition: background 0.25s;
+}
+.whatido-card:last-child { border-bottom: 1px solid var(--border); }
+.whatido-card:hover { background: rgba(45,212,191,0.03); }
+/* corner brackets */
+.whatido-card::before, .whatido-card::after {
+  content: '';
+  position: absolute;
+  width: 14px; height: 14px;
+  border-color: var(--muted);
+  border-style: solid;
+}
+.whatido-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.whatido-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+.card-arrow {
+  position: absolute;
+  bottom: 12px; right: 16px;
+  width: 28px; height: 28px;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; color: var(--muted2);
+}
+.card-title {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 1.5rem; font-weight: 900;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+.card-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--teal);
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+.card-desc { font-size: 0.88rem; color: var(--muted2); line-height: 1.6; }
+
+/* ═══ EXPERIENCE ═══ */
+#experience {
+  padding: 100px 100px 100px 160px;
+  min-height: 100vh;
+}
+.exp-heading {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 80px;
+  text-align: center;
+}
+.exp-heading .teal { color: var(--teal); }
+
+.exp-timeline {
+  display: grid;
+  grid-template-columns: 280px 140px 1px 1fr;
+  gap: 0;
+  position: relative;
+}
+.exp-timeline::before {
+  content: '';
+  position: absolute;
+  left: calc(280px + 140px);
+  top: 20px; bottom: 40px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--teal), rgba(45,212,191,0.1));
+}
+
+.exp-row {
+  display: contents;
+}
+.exp-org {
+  padding: 0 0 56px 0;
+  font-family: 'Cabinet Grotesk', sans-serif;
+}
+.exp-org-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.exp-org-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--teal);
+  letter-spacing: 0.04em;
+}
+.exp-year {
+  padding: 0 0 56px 0;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--muted2);
+  letter-spacing: -0.03em;
+  display: flex;
+  align-items: flex-start;
+}
+.exp-dot-col {
+  position: relative;
+  padding: 0 0 56px 0;
+}
+.exp-dot {
+  position: absolute;
+  top: 6px; left: 50%;
+  transform: translateX(-50%);
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 16px rgba(45,212,191,0.6);
+  z-index: 2;
+}
+.exp-dot.dim {
+  background: var(--purple);
+  box-shadow: 0 0 16px rgba(167,139,250,0.4);
+  width: 24px; height: 24px;
+  top: 0;
+}
+.exp-desc {
+  padding: 0 0 56px 40px;
+  font-size: 0.88rem;
+  color: var(--muted2);
+  line-height: 1.7;
+  font-family: 'Cabinet Grotesk', sans-serif;
+}
+
+/* ═══ PROJECTS / WORK ═══ */
+#work { padding: 100px 100px 100px 160px; }
+.work-heading {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin-bottom: 60px;
+}
+.work-heading .teal { color: var(--teal); }
+
+.project-slider { position: relative; }
+.project-slide { display: none; }
+.project-slide.active { display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px; align-items: center; }
+
+.project-left { position: relative; }
+.project-num {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 5rem; font-weight: 900;
+  color: rgba(255,255,255,0.06);
+  line-height: 1;
+  margin-bottom: -20px;
+  margin-left: -8px;
+}
+.project-title {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 1.8rem; font-weight: 900;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.project-type {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted2);
+  letter-spacing: 0.08em;
+  margin-bottom: 20px;
+}
+.project-tools-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+}
+.project-tools {
+  font-size: 0.88rem;
+  color: var(--muted2);
+  margin-bottom: 28px;
+}
+.project-cta {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--teal);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid rgba(45,212,191,0.3);
+  padding-bottom: 2px;
+  transition: border-color 0.2s;
+}
+.project-cta:hover { border-color: var(--teal); }
+
+.project-preview {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 16/10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.project-preview-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 40px;
+}
+.project-icon { font-size: 4rem; }
+.project-tag-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ptag {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  color: var(--teal);
+  background: rgba(45,212,191,0.05);
+  letter-spacing: 0.06em;
+}
+.project-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(45,212,191,0.04), transparent 50%, rgba(167,139,250,0.04));
+}
+
+.slider-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 48px;
+}
+.slider-btn {
+  width: 44px; height: 44px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted2);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  border-radius: 50%;
+}
+.slider-btn:hover { border-color: var(--teal); color: var(--teal); }
+.slider-dots { display: flex; gap: 10px; }
+.slider-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.slider-dot.active { background: var(--teal); transform: scale(1.3); }
+
+/* ═══ CONTACT / FOOTER ═══ */
+#contact {
+  padding: 100px 100px 80px 160px;
+  border-top: 1px solid var(--border);
+}
+.contact-heading {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: clamp(3rem, 6vw, 5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  margin-bottom: 60px;
+  color: var(--text);
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+
+.contact-col-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+  margin-bottom: 20px;
+}
+.contact-item {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 1rem;
+  color: var(--text);
+  text-decoration: none;
+  display: block;
+  margin-bottom: 10px;
+  transition: color 0.2s;
+}
+.contact-item:hover { color: var(--teal); }
+.contact-item .dash { color: var(--muted); margin: 0 6px; }
+
+.social-links { display: flex; flex-direction: column; gap: 4px; }
+.social-link {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  transition: color 0.2s, border-color 0.2s;
+}
+.social-link:hover { color: var(--teal); border-color: var(--teal); }
+.social-link .arrow { font-size: 0.9rem; }
+
+.credit {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.credit .teal { color: var(--teal); }
+.credit .year { margin-top: 8px; color: var(--muted); }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+.fade-up { opacity:0; animation: fadeUp 0.7s ease forwards; }
+.d1{animation-delay:0.1s} .d2{animation-delay:0.22s} .d3{animation-delay:0.34s} .d4{animation-delay:0.46s}
+
+.reveal { opacity:0; transform:translateY(30px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* MOBILE */
+@media(max-width:900px){
+  nav{padding:16px 20px}
+  .nav-links{display:none}
+  .nav-linkedin{display:none}
+  .social-rail{display:none}
+  .resume-btn{display:none}
+  #hero{padding:80px 24px 60px; flex-direction:column; text-align:center}
+  .hero-left,.hero-right{position:static;transform:none;text-align:center;margin:20px 0}
+  .hero-3d-avatar{position:static;width:280px;height:280px;margin:0 auto}
+  #about{padding:80px 24px}
+  #whatido{flex-direction:column;padding:80px 24px}
+  .whatido-avatar-3d{display:none}
+  #experience{padding:80px 24px}
+  .exp-timeline{grid-template-columns:1fr 80px 1px 1fr}
+  #work{padding:80px 24px}
+  .project-slide.active{grid-template-columns:1fr}
+  #contact{padding:80px 24px}
+  .contact-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- AMBIENT -->
+<div class="ambient"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AG</div>
+  <a href="https://linkedin.com/in/ayush-gupta-606623256/" target="_blank" class="nav-linkedin">linkedin.com/in/ayush-gupta-606623256</a>
+  <ul class="nav-links">
+    <li><a href="#about" class="nav-link" data-target="about">ABOUT</a></li>
+    <li><a href="#work" class="nav-link" data-target="work">WORK</a></li>
+    <li><a href="#contact" class="nav-link" data-target="contact">CONTACT</a></li>
+  </ul>
+</nav>
+
+<!-- SOCIAL RAIL -->
+<div class="social-rail">
+  <a href="https://github.com/AyushGupta1005" target="_blank" title="GitHub">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+  </a>
+  <a href="https://linkedin.com/in/ayush-gupta-606623256/" target="_blank" title="LinkedIn">
+    <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+  </a>
+</div>
+
+<!-- RESUME BTN -->
+<a href="#" class="resume-btn" id="resumeBtn">RESUME</a>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-3d-avatar">
+    <div class="avatar-scene">
+      <div class="avatar-particle"></div>
+      <div class="avatar-particle"></div>
+      <div class="avatar-particle"></div>
+      <div class="avatar-body"></div>
+      <div class="avatar-head">
+        <div class="avatar-cap"></div>
+        <div class="avatar-brow-l"></div>
+        <div class="avatar-brow-r"></div>
+        <div class="avatar-eye-l"></div>
+        <div class="avatar-eye-r"></div>
+        <div class="avatar-nose"></div>
+        <div class="avatar-mouth"></div>
+      </div>
+      <div class="avatar-glow"></div>
+    </div>
+  </div>
+
+  <div class="hero-left">
+    <div class="hero-hello fade-up d1">Hello! I'm</div>
+    <div class="hero-name fade-up d2">AYUSH<br>GUPTA</div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-role-label fade-up d3">Aspiring &</div>
+    <div class="hero-role-big fade-up d4">
+      <span class="teal">DATA</span><br>
+      <span class="white">ANALYST</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about">
+  <div class="about-label reveal">A B O U T &nbsp; M E</div>
+  <div class="about-text reveal">
+    I am an aspiring Data Analyst with a strong foundation in Python, SQL, and Power BI. <span class="dim">I have hands-on experience in ETL, automation, and dashboarding — eager to apply analytical and problem-solving skills to deliver impactful business solutions.</span> I enjoy turning raw data into decisions that move the needle.
+  </div>
+</section>
+
+<!-- ═══ WHAT I DO ═══ -->
+<section id="whatido">
+  <div class="whatido-left reveal">
+    <div class="whatido-heading">
+      <span class="white">WHAT</span><br>
+      <span class="white">I </span><span class="teal">DO</span>
+    </div>
+  </div>
+
+  <div class="whatido-avatar-3d reveal">
+    <div class="sit-scene">
+      <div class="sit-head">
+        <div class="sit-cap"></div>
+      </div>
+      <div class="sit-body"></div>
+      <div class="desk">
+        <div class="desk-leg left"></div>
+        <div class="desk-leg right"></div>
+      </div>
+      <div class="monitor"></div>
+      <div class="monitor-stand"></div>
+      <div class="keyboard"></div>
+      <div class="sit-glow"></div>
+    </div>
+  </div>
+
+  <div class="whatido-cards reveal">
+    <div class="whatido-card">
+      <div class="card-title">DATA ANALYSIS</div>
+      <div class="card-sub">Insights from Raw Data</div>
+      <div class="card-desc">Cleaning, transforming, and analyzing datasets using Python, Pandas, and SQL to uncover patterns and drive business decisions.</div>
+      <div class="card-arrow">↓</div>
+    </div>
+    <div class="whatido-card">
+      <div class="card-title">BI DASHBOARDS</div>
+      <div class="card-sub">Power BI & Excel Reporting</div>
+      <div class="card-desc">Building interactive dashboards with DAX and Power Query — KPIs, trends, and insights visualized for real decision-making.</div>
+      <div class="card-arrow">↓</div>
+    </div>
+    <div class="whatido-card">
+      <div class="card-title">MACHINE LEARNING</div>
+      <div class="card-sub">Prediction & Classification</div>
+      <div class="card-desc">Applied ML models using Scikit-learn — feature engineering, preprocessing, and evaluation for reliable prediction accuracy.</div>
+      <div class="card-arrow">↓</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EXPERIENCE ═══ -->
+<section id="experience">
+  <div class="exp-heading reveal">My career &<br><span class="teal">experience</span></div>
+
+  <div class="exp-timeline reveal">
+    <!-- Row 1 -->
+    <div class="exp-org">
+      <div class="exp-org-name">Associate Data Analyst</div>
+      <div class="exp-org-sub">Training Program</div>
+    </div>
+    <div class="exp-year">NOW</div>
+    <div class="exp-dot-col"><div class="exp-dot dim"></div></div>
+    <div class="exp-desc">Gained hands-on experience in Advanced Excel including data cleaning, pivot tables, VLOOKUP/XLOOKUP. Built interactive Power BI dashboards with DAX. Worked with MySQL for optimized data extraction, filtering, joins, and aggregations.</div>
+
+    <!-- Row 2 -->
+    <div class="exp-org">
+      <div class="exp-org-name">B.Tech — Computer Science</div>
+      <div class="exp-org-sub">GLA University · Mathura</div>
+    </div>
+    <div class="exp-year">2021–25</div>
+    <div class="exp-dot-col"><div class="exp-dot"></div></div>
+    <div class="exp-desc">Bachelor of Technology in Computer Science. Built core foundations in programming, data structures, and software engineering. Developed projects in data analytics and machine learning.</div>
+
+    <!-- Row 3 -->
+    <div class="exp-org">
+      <div class="exp-org-name">Intermediate</div>
+      <div class="exp-org-sub">Shiv Devi Saraswati Vidya Mandir · Budaun</div>
+    </div>
+    <div class="exp-year">2020–21</div>
+    <div class="exp-dot-col"><div class="exp-dot"></div></div>
+    <div class="exp-desc">Completed intermediate education with focus on Mathematics and Science, building the analytical foundation for a career in data.</div>
+  </div>
+</section>
+
+<!-- ═══ WORK ═══ -->
+<section id="work">
+  <div class="work-heading reveal">My <span class="teal">Work</span></div>
+
+  <div class="project-slider reveal">
+
+    <!-- Slide 1 -->
+    <div class="project-slide active">
+      <div class="project-left">
+        <div class="project-num">01</div>
+        <div class="project-title">Fitness Analytics Dashboard</div>
+        <div class="project-type">Power BI Dashboard</div>
+        <div class="project-tools-label">TOOLS &amp; STACK</div>
+        <div class="project-tools">Power BI, DAX, Excel, SQL</div>
+        <a href="https://github.com/AyushGupta1005/Fitness-DashBoard" target="_blank" class="project-cta">VIEW ON GITHUB ↗</a>
+      </div>
+      <div class="project-preview">
+        <div class="project-preview-inner">
+          <div class="project-icon">🏋️</div>
+          <div style="font-family:'Cabinet Grotesk',sans-serif;font-size:1.1rem;font-weight:700;text-align:center;">Fitness Analytics<br>Dashboard</div>
+          <div style="font-size:0.8rem;color:var(--muted2);text-align:center;">Tracking clients, trainers & profit KPIs</div>
+          <div class="project-tag-grid">
+            <span class="ptag">Power BI</span><span class="ptag">DAX</span><span class="ptag">Excel</span><span class="ptag">SQL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="project-slide">
+      <div class="project-left">
+        <div class="project-num">02</div>
+        <div class="project-title">Spotify Music Analytics</div>
+        <div class="project-type">Power BI Dashboard</div>
+        <div class="project-tools-label">TOOLS &amp; STACK</div>
+        <div class="project-tools">Power BI, DAX, Power Query, Excel</div>
+        <a href="https://github.com/AyushGupta1005/Spotify-DashBoard" target="_blank" class="project-cta">VIEW ON GITHUB ↗</a>
+      </div>
+      <div class="project-preview">
+        <div class="project-preview-inner">
+          <div class="project-icon">🎵</div>
+          <div style="font-family:'Cabinet Grotesk',sans-serif;font-size:1.1rem;font-weight:700;text-align:center;">Spotify Music<br>Analytics</div>
+          <div style="font-size:0.8rem;color:var(--muted2);text-align:center;">789+ songs · 342 artists analyzed</div>
+          <div class="project-tag-grid">
+            <span class="ptag">Power BI</span><span class="ptag">DAX</span><span class="ptag">Power Query</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="project-slide">
+      <div class="project-left">
+        <div class="project-num">03</div>
+        <div class="project-title">Water Potability Detection</div>
+        <div class="project-type">Machine Learning Model</div>
+        <div class="project-tools-label">TOOLS &amp; STACK</div>
+        <div class="project-tools">Python, Pandas, NumPy, Scikit-learn, Jupyter</div>
+        <a href="https://github.com/AyushGupta1005/Water-Potability-Detection" target="_blank" class="project-cta">VIEW ON GITHUB ↗</a>
+      </div>
+      <div class="project-preview">
+        <div class="project-preview-inner">
+          <div class="project-icon">💧</div>
+          <div style="font-family:'Cabinet Grotesk',sans-serif;font-size:1.1rem;font-weight:700;text-align:center;">Water Potability<br>Detection</div>
+          <div style="font-size:0.8rem;color:var(--muted2);text-align:center;">ML classification model · Python</div>
+          <div class="project-tag-grid">
+            <span class="ptag">Python</span><span class="ptag">Scikit-learn</span><span class="ptag">Pandas</span><span class="ptag">NumPy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slider-nav">
+      <button class="slider-btn" id="prevBtn">←</button>
+      <button class="slider-btn" id="nextBtn">→</button>
+      <div class="slider-dots">
+        <div class="slider-dot active"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact">
+  <div class="contact-heading reveal">CONTACT</div>
+  <div class="contact-grid reveal">
+    <div>
+      <div class="contact-col-title">CONNECT</div>
+      <a href="mailto:ayushg4247022@gmail.com" class="contact-item">
+        Email <span class="dash">—</span> ayushg4247022@gmail.com
+      </a>
+      <a href="tel:+919193170575" class="contact-item">
+        Phone <span class="dash">—</span> +91 9193170575
+      </a>
+      <br>
+      <div class="contact-col-title">EDUCATION</div>
+      <div class="contact-item" style="cursor:default;">B.Tech Computer Science, GLA University — 2021–2025</div>
+      <div class="contact-item" style="cursor:default;">Intermediate, Shiv Devi Saraswati Vidya Mandir — 2020–2021</div>
+    </div>
+    <div>
+      <div class="contact-col-title">SOCIAL</div>
+      <div class="social-links">
+        <a href="https://github.com/AyushGupta1005" target="_blank" class="social-link">GitHub <span class="arrow">↗</span></a>
+        <a href="https://linkedin.com/in/ayush-gupta-606623256/" target="_blank" class="social-link">LinkedIn <span class="arrow">↗</span></a>
+      </div>
+    </div>
+    <div>
+      <div class="credit">
+        Designed and Developed<br>
+        by <span class="teal">Ayush</span>
+        <div class="year">© 2025</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// CURSOR RING EFFECT (decorative only, doesn't block clicks)
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', function(e) {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a, button').forEach(function(el) {
+  el.addEventListener('mouseenter', function() {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    cursorRing.style.width = '52px'; cursorRing.style.height = '52px';
+  });
+  el.addEventListener('mouseleave', function() {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    cursorRing.style.width = '36px'; cursorRing.style.height = '36px';
+  });
+});
+
+// SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+reveals.forEach(el => obs.observe(el));
+
+// SMOOTH SCROLL NAV — with offset for fixed navbar
+document.querySelectorAll('.nav-link').forEach(function(link) {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    var targetId = this.getAttribute('data-target');
+    var targetEl = document.getElementById(targetId);
+    if (!targetEl) return;
+    var navHeight = document.querySelector('nav').offsetHeight;
+    var targetPos = targetEl.getBoundingClientRect().top + window.scrollY - navHeight;
+    window.scrollTo({ top: targetPos, behavior: 'smooth' });
+  });
+});
+
+// NAV ACTIVE STATE on scroll
+var allSections = document.querySelectorAll('section[id]');
+var allNavLinks = document.querySelectorAll('.nav-link');
+function updateActiveNav() {
+  var navH = document.querySelector('nav').offsetHeight + 20;
+  var scrollY = window.scrollY;
+  var current = '';
+  allSections.forEach(function(s) {
+    if (scrollY >= s.offsetTop - navH) current = s.id;
+  });
+  allNavLinks.forEach(function(l) {
+    var target = l.getAttribute('data-target');
+    if (target === current) {
+      l.style.color = 'var(--text)';
+      l.style.opacity = '1';
+    } else {
+      l.style.color = '';
+      l.style.opacity = '';
+    }
+  });
+}
+window.addEventListener('scroll', updateActiveNav);
+updateActiveNav();
+
+// SLIDER — fully working
+let current = 0;
+const slides = document.querySelectorAll('.project-slide');
+const dots = document.querySelectorAll('.slider-dot');
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  dots[current].classList.remove('active');
+  current = ((n % slides.length) + slides.length) % slides.length;
+  slides[current].classList.add('active');
+  dots[current].classList.add('active');
+}
+
+document.getElementById('nextBtn').onclick = function() { goTo(current + 1); };
+document.getElementById('prevBtn').onclick = function() { goTo(current - 1); };
+dots.forEach(function(d, i) { d.onclick = function() { goTo(i); }; });
+
+// RESUME DOWNLOAD — working blob download
+document.getElementById('resumeBtn').onclick = function(e) {
+  e.preventDefault();
+  var resumeText = [
+    'AYUSH GUPTA',
+    'Data Analyst',
+    'Noida, Uttar Pradesh',
+    'Email: ayushg4247022@gmail.com',
+    'Phone: +91 9193170575',
+    'LinkedIn: linkedin.com/in/ayush-gupta-606623256',
+    'GitHub: github.com/AyushGupta1005',
+    '',
+    '=====================================',
+    'OBJECTIVE',
+    '=====================================',
+    'Aspiring Data Analyst with a strong foundation in Python, SQL and Power BI with',
+    'hands-on experience in ETL, automation, and dashboarding. Eager to apply analytical',
+    'and problem-solving skills to deliver impactful business solutions.',
+    '',
+    '=====================================',
+    'EDUCATION',
+    '=====================================',
+    'B.Tech in Computer Science',
+    'GLA University, Mathura | Sep 2021 - May 2025',
+    '',
+    'Intermediate',
+    'Shiv Devi Saraswati Vidya Mandir, Budaun | Apr 2020 - Jun 2021',
+    '',
+    'High School',
+    'Shiv Devi Saraswati Vidya Mandir, Budaun | Apr 2018 - Mar 2019',
+    '',
+    '=====================================',
+    'TRAINING',
+    '=====================================',
+    'Associate Data Analyst',
+    '- Advanced Excel: data cleaning, pivot tables, VLOOKUP/XLOOKUP, business reporting',
+    '- Power BI with DAX: interactive dashboards for actionable business insights',
+    '- MySQL: optimized SQL queries for extraction, filtering, joins, aggregations',
+    '',
+    '=====================================',
+    'PROJECTS',
+    '=====================================',
+    '1. Fitness Analytics Dashboard',
+    '   Tech Stack: Power BI, Excel, DAX, SQL',
+    '   - Built interactive Power BI dashboard tracking fitness KPIs (clients, trainers, profit)',
+    '   - Created dynamic data visualizations for actionable business insights',
+    '   GitHub: https://github.com/AyushGupta1005/Fitness-DashBoard',
+    '',
+    '2. Spotify Music Analytics Dashboard',
+    '   Tech Stack: Power BI, DAX, Power Query, Excel',
+    '   - Analyzed 789+ songs from 342 artists tracking popularity trends',
+    '   - Developed DAX measures and Power Query transformations',
+    '   GitHub: https://github.com/AyushGupta1005/Spotify-DashBoard',
+    '',
+    '3. Water Potability Detection',
+    '   Tech Stack: Python, Pandas, NumPy, Scikit-learn, Jupyter Notebook',
+    '   - Built ML model classifying water as potable or non-potable',
+    '   - Performed feature engineering, preprocessing, and model evaluation',
+    '   GitHub: https://github.com/AyushGupta1005/Water-Potability-Detection',
+    '',
+    '=====================================',
+    'SKILLS',
+    '=====================================',
+    'Programming & Libraries : Python (Pandas, NumPy, Matplotlib)',
+    'Databases & Querying    : SQL (MySQL), PostgreSQL',
+    'Visualization & BI      : Power BI, MS Excel, DAX, Power Query',
+    'Core Competencies       : Data Cleaning, EDA, Statistical Analysis, ML, Feature Engineering',
+    'Tools & Platforms       : GitHub, Jupyter Notebook, VS Code',
+    '',
+    '=====================================',
+    'CERTIFICATIONS',
+    '=====================================',
+    '- Data Analytics - LinkedIn Learning',
+    '- Microsoft Power BI Data Analysis - Simplilearn (SkillUP)',
+    '- Data Analytics Job Simulation - Deloitte',
+    '- SQL Analytics and BI on Databricks - Databricks x Simplilearn',
+  ].join('\n');
+
+  try {
+    var blob = new Blob([resumeText], { type: 'text/plain;charset=utf-8' });
+    var url = window.URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.style.display = 'none';
+    link.href = url;
+    link.setAttribute('download', 'Ayush_Gupta_Resume.txt');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function() { window.URL.revokeObjectURL(url); }, 1000);
+  } catch(err) {
+    alert('Resume: ayushg4247022@gmail.com | +91 9193170575');
+  }
+};
+</script>
+</body>
+</html>
